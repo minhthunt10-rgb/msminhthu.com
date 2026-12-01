@@ -2,7 +2,7 @@
  * Tài liệu theo mã – Ms. Minh Thư (msminhthu.com, ô "Nhận tài liệu PDF bằng mã")
  *
  * Google Sheet: trang tính ĐẦU TIÊN, dòng 1 là tiêu đề.
- *   Cột A = Mã (vd: tongon10)   Cột B = Tên tài liệu   Cột C = Link Drive PDF
+ *   Cột A = Mã (vd: tongon10)   Cột B = Tên tài liệu   Cột C = Link Drive PDF   Cột D = Giá file Word (nhà sách)
  * Trang web gửi ?ma=... và chỉ nhận về đúng 1 tài liệu khớp mã, nên không ai xem được cả danh sách.
  *
  * Cài một lần: Tiện ích mở rộng → Apps Script → dán mã này → Lưu → Triển khai → Tùy chọn triển khai mới
@@ -31,6 +31,11 @@ function doGet(e) {
     var rows = range.getDisplayValues(), rich = range.getRichTextValues();
     for (var i = 1; i < rows.length; i++) {
       if (chuanMa_(rows[i][0]) !== ma) continue;
+      // Nhà sách (nhasach.msminhthu.com) gửi thêm &gia=1: chỉ trả tên + giá file Word (cột D), không trả link
+      if (e.parameter.gia) {
+        out = { t: String(rows[i][1] || '').trim(), g: String(rows[i][3] || '').trim() };
+        break;
+      }
       var link = layLink_(rich[i][2], rows[i][2]);
       if (/^https:\/\//.test(link)) {
         out = { t: String(rows[i][1] || '').trim() || 'Tài liệu', u: link };
